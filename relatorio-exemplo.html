@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de auditoria de segurança — loja.exemplo.com.br — nota D (59/100)</title>
+<style>
+ :root{
+  --paper:#f4efe4; --sheet:#fffdf7; --ink:#1b2a4a; --ink-soft:#33415e;
+  --muted:#6d7280; --faint:#9a958a; --rule:#ddd5c2; --rule-dark:#1b2a4a;
+  --gold:#9a7b3f; --cream:#faf5e9;
+  --critica:#8c2b2b; --alta:#b45a1b; --media:#a07d1c; --baixa:#3d5a80;
+  --info:#8a8f98; --ok:#1e6b4f;
+  --serif:Georgia,"Times New Roman","Playfair Display",serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+ }
+ *{box-sizing:border-box}
+ html{scroll-behavior:smooth}
+ body{margin:0;background:var(--paper);color:var(--ink-soft);line-height:1.6;
+  font-family:var(--sans);counter-reset:secao achado}
+ .sheet{max-width:920px;margin:2.5rem auto 3.5rem;background:var(--sheet);
+  padding:3rem 3.4rem 2.6rem;border:1px solid var(--rule);
+  box-shadow:0 1px 2px rgba(27,42,74,.06),0 18px 45px rgba(27,42,74,.13)}
+  
+ .letterhead{border-top:4px solid var(--rule-dark);padding-top:.45rem;
+  border-bottom:1px solid var(--rule-dark);padding-bottom:1.1rem;
+  position:relative}
+ .letterhead::before{content:"";position:absolute;top:.28rem;left:0;right:0;
+  border-top:1px solid var(--rule-dark)}
+ .masthead{display:flex;align-items:center;justify-content:space-between;
+  gap:1.2rem;flex-wrap:wrap;margin-top:.7rem}
+ .brand{display:flex;align-items:center;gap:.9rem}
+ .monogram{width:52px;height:52px;flex:0 0 auto;border:2px solid var(--ink);
+  border-radius:50%;display:grid;place-items:center;position:relative;
+  font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--ink);
+  letter-spacing:.04em}
+ .monogram::after{content:"";position:absolute;inset:3px;border:1px solid var(--gold);
+  border-radius:50%}
+ .brand .name{font-family:var(--serif);font-size:1.28rem;font-weight:700;
+  color:var(--ink);line-height:1.2}
+ .brand .tagline{text-transform:uppercase;letter-spacing:.18em;font-size:.66rem;
+  color:var(--gold);font-weight:700;margin-top:.2rem}
+ .docmeta{text-align:right;font-size:.8rem;color:var(--muted);line-height:1.5}
+ .docmeta .doc-kind{text-transform:uppercase;letter-spacing:.16em;font-size:.66rem;
+  font-weight:700;color:var(--ink)}
+ .docmeta code{font-family:var(--mono);font-size:.78rem}
+ button.print{font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink);background:transparent;
+  border:1px solid var(--ink);border-radius:2px;padding:.55rem 1.1rem;
+  cursor:pointer;transition:background .15s ease,color .15s ease}
+ button.print:hover{background:var(--ink);color:var(--sheet)}
+  
+ .titleblock{display:flex;justify-content:space-between;align-items:flex-start;
+  gap:2rem;margin:2.2rem 0 0}
+ .eyebrow{text-transform:uppercase;letter-spacing:.22em;font-size:.7rem;
+  font-weight:700;color:var(--gold)}
+ h1{font-family:var(--serif);font-size:2.5rem;line-height:1.12;color:var(--ink);
+  margin:.45rem 0 .4rem;font-weight:700;word-break:break-all}
+ .url{font-family:var(--mono);font-size:.92rem;color:var(--muted);word-break:break-all}
+ .stamp{flex:0 0 auto;transform:rotate(-6deg);text-align:center;
+  border:3px double currentColor;border-radius:6px;padding:.8rem 1.5rem .7rem;
+  outline:1px dashed currentColor;outline-offset:-9px;opacity:.92;
+  margin:.4rem .6rem 0 0;background:rgba(255,253,247,.55)}
+ .stamp .stamp-kind{text-transform:uppercase;letter-spacing:.3em;font-size:.62rem;
+  font-weight:700}
+ .stamp .letter{font-family:var(--serif);font-size:3.4rem;font-weight:700;
+  line-height:1.05}
+ .stamp .score{font-size:.85rem;font-weight:700;letter-spacing:.14em}
+ .stamp.a,.stamp.b{color:var(--ok)}
+ .stamp.c{color:var(--media)}
+ .stamp.d{color:var(--alta)}
+ .stamp.e,.stamp.f{color:var(--critica)}
+ .parecer{font-family:var(--serif);font-style:italic;font-size:1.14rem;
+  color:var(--ink);border-left:3px solid var(--gold);padding:.15rem 0 .15rem 1.1rem;
+  margin:1.7rem 0 0;max-width:44rem}
+ .parecer .rotulo{display:block;font-family:var(--sans);font-style:normal;
+  text-transform:uppercase;letter-spacing:.2em;font-size:.66rem;font-weight:700;
+  color:var(--gold);margin-bottom:.3rem}
+  
+ .ficha{display:grid;grid-template-columns:1fr 1fr;gap:0 2.6rem;margin:1.9rem 0 0;
+  border-top:1px solid var(--rule)}
+ .ficha .row{display:flex;justify-content:space-between;align-items:baseline;
+  gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--rule);font-size:.92rem}
+ .ficha dt{text-transform:uppercase;letter-spacing:.13em;font-size:.68rem;
+  font-weight:700;color:var(--muted);flex:0 0 auto}
+ .ficha dd{margin:0;text-align:right;color:var(--ink);font-weight:600;
+  word-break:break-all}
+ .ficha dd code{font-family:var(--mono);font-weight:400;font-size:.85rem}
+  
+ section.sec{counter-increment:secao;margin-top:2.7rem}
+ h2{font-family:var(--serif);font-size:1.45rem;color:var(--ink);margin:0 0 1.1rem;
+  padding-bottom:.55rem;border-bottom:2px solid var(--rule-dark);
+  display:flex;align-items:baseline;gap:.8rem}
+ h2 .num{font-family:var(--sans);font-size:.8rem;font-weight:700;color:var(--gold);
+  letter-spacing:.1em}
+ h2 .num::before{content:counter(secao,decimal-leading-zero)}
+ h2 .count{margin-left:auto;font-family:var(--sans);font-size:.8rem;
+  color:var(--muted);font-weight:600;letter-spacing:.06em}
+  
+ .distbar{height:14px;border:1px solid var(--rule);background:var(--cream)}
+ .distbar-caption{font-size:.8rem;color:var(--muted);margin:.45rem 0 1.2rem}
+ .ledger{border-top:1px solid var(--rule)}
+ .ledger .row{display:flex;align-items:baseline;gap:.7rem;padding:.55rem 0;
+  border-bottom:1px solid var(--rule);font-size:.95rem}
+ .ledger .swatch{width:.72rem;height:.72rem;flex:0 0 auto;align-self:center}
+ .swatch.critica{background:var(--critica)}.swatch.alta{background:var(--alta)}
+ .swatch.media{background:var(--media)}.swatch.baixa{background:var(--baixa)}
+ .swatch.info{background:var(--info)}.swatch.ok{background:var(--ok)}
+ .ledger .leader{flex:1;border-bottom:1px dotted var(--faint);
+  transform:translateY(-3px)}
+ .ledger .n{font-family:var(--serif);font-size:1.15rem;font-weight:700;color:var(--ink)}
+ .ledger .row.zero{color:var(--faint)}
+ .ledger .row.zero .n{color:var(--faint)}
+  
+ .diff-versus{display:flex;align-items:center;justify-content:center;gap:2rem;
+  flex-wrap:wrap;text-align:center;padding:.6rem 0 1.2rem}
+ .diff-side .mini-stamp{display:inline-grid;place-items:center;width:64px;height:64px;
+  border:3px double var(--ink);border-radius:5px;transform:rotate(-4deg);
+  font-family:var(--serif);font-size:1.9rem;font-weight:700;color:var(--ink)}
+ .diff-side .pts{font-weight:700;color:var(--ink);margin-top:.55rem}
+ .diff-side .when{font-size:.82rem;color:var(--muted)}
+ .diff-arrow{font-family:var(--serif);font-size:1.7rem;color:var(--gold)}
+ .delta{display:inline-block;margin-top:.5rem;padding:.3rem .95rem;border-radius:2px;
+  font-size:.85rem;font-weight:700;letter-spacing:.04em;border:1px solid}
+ .delta.melhorou{color:var(--ok);border-color:var(--ok);background:rgba(30,107,79,.06)}
+ .delta.piorou{color:var(--critica);border-color:var(--critica);background:rgba(140,43,43,.05)}
+ .delta.igual{color:var(--muted);border-color:var(--rule);background:var(--cream)}
+ .diff-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:0 2.4rem;border-top:1px solid var(--rule)}
+ .diff-col{padding:.9rem 0 .3rem;border-bottom:1px solid var(--rule)}
+ .diff-col h3{margin:0 0 .5rem;font-size:.78rem;text-transform:uppercase;
+  letter-spacing:.14em;color:var(--ink)}
+ .diff-col ul{margin:0;padding-left:1.1rem;color:var(--ink-soft);font-size:.93rem}
+ .diff-col li{margin:.25rem 0}
+ .diff-note{font-size:.92rem;margin:.7rem 0 0}
+  
+ .group-head{display:flex;align-items:center;gap:.75rem;margin:2rem 0 .4rem}
+ .group-head .rule{flex:1;border-top:1px solid var(--rule)}
+ .group-head h3{margin:0;font-size:.8rem;text-transform:uppercase;
+  letter-spacing:.18em;font-weight:700}
+ .group-head .qtd{font-size:.8rem;color:var(--muted)}
+ .group-head.critica h3{color:var(--critica)}.group-head.alta h3{color:var(--alta)}
+ .group-head.media h3{color:var(--media)}.group-head.baixa h3{color:var(--baixa)}
+ .group-head.info h3{color:var(--info)}
+ article.finding{counter-increment:achado;padding:1.15rem 0 1.25rem;
+  border-bottom:1px solid var(--rule)}
+ .finding .kicker{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+ .finding .no{color:var(--gold)}
+ .finding .no::before{content:"Achado nº " counter(achado,decimal-leading-zero)}
+ .finding .sev{border:1px solid currentColor;border-radius:2px;padding:.08rem .5rem}
+ .finding .sev.critica{color:var(--critica)}.finding .sev.alta{color:var(--alta)}
+ .finding .sev.media{color:var(--media)}.finding .sev.baixa{color:var(--baixa)}
+ .finding .sev.info{color:var(--info)}
+ .finding .cat{color:var(--muted);font-weight:600}
+ .finding h4{font-family:var(--serif);font-size:1.22rem;color:var(--ink);
+  margin:.5rem 0 .35rem;line-height:1.3}
+ .finding p{margin:.35rem 0;max-width:46rem}
+ .finding .evidence{font-size:.9rem;color:var(--muted)}
+ code{font-family:var(--mono);font-size:.88em;background:var(--cream);
+  border:1px solid var(--rule);border-radius:2px;padding:.1rem .38rem;
+  word-break:break-all;color:var(--ink)}
+ .fix{background:var(--cream);border-left:3px solid var(--gold);
+  padding:.75rem 1rem;margin-top:.8rem;font-size:.94rem}
+ .fix .rotulo{display:block;text-transform:uppercase;letter-spacing:.16em;
+  font-size:.66rem;font-weight:700;color:var(--gold);margin-bottom:.3rem}
+ .fix code{background:transparent;border:0;padding:0}
+ .empty{font-family:var(--serif);font-style:italic;font-size:1.08rem;color:var(--ok);
+  border:1px solid var(--rule);background:var(--cream);padding:1.3rem 1.5rem;
+  text-align:center}
+  
+ .oklist{columns:2;column-gap:2.6rem;border-top:1px solid var(--rule)}
+ .oklist .item{break-inside:avoid;display:flex;gap:.6rem;padding:.5rem 0;
+  border-bottom:1px solid var(--rule);font-size:.94rem}
+ .oklist .check{color:var(--ok);font-weight:700}
+ table{width:100%;border-collapse:collapse;font-size:.95rem}
+ th{text-align:left;text-transform:uppercase;letter-spacing:.14em;font-size:.68rem;
+  color:var(--muted);padding:.5rem .6rem;border-bottom:2px solid var(--rule-dark)}
+ td{padding:.6rem;border-bottom:1px solid var(--rule);color:var(--ink-soft)}
+ td code{background:transparent;border:0;padding:0}
+ .aberta{color:var(--critica);font-weight:800;letter-spacing:.06em}
+ .fechada{color:var(--faint)}
+ footer{margin-top:3.2rem;border-top:4px solid var(--rule-dark);padding-top:.4rem;
+  position:relative;font-size:.82rem;color:var(--muted);line-height:1.6}
+ footer::before{content:"";position:absolute;top:.24rem;left:0;right:0;
+  border-top:1px solid var(--rule-dark)}
+ footer p{margin:.7rem 0 0}
+ footer .assinatura{font-family:var(--serif);font-style:italic;color:var(--ink);
+  font-size:.95rem}
+ @media (max-width:720px){
+  .sheet{margin:0;padding:1.8rem 1.25rem 2rem;border:0;box-shadow:none}
+  .titleblock{flex-direction:column;gap:1.4rem}
+  h1{font-size:1.85rem}
+  .ficha{grid-template-columns:1fr}
+  .oklist{columns:1}
+  .docmeta{text-align:left}
+  button.print{width:100%}
+ }
+ @page{size:A4;margin:14mm}
+ @media print{
+  body{background:#fff}
+  .sheet{max-width:none;margin:0;padding:0;border:0;box-shadow:none}
+  button.print{display:none}
+  article.finding,.diff-col,.ledger .row{break-inside:avoid}
+  h2,.group-head{break-after:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ }
+</style></head><body>
+<main class="sheet">
+<div class="letterhead">
+ <div class="masthead">
+  <div class="brand"><span class="monogram">SV</span>
+   <span><span class="name">Scanner de Vulnerabilidades Web</span>
+   <span class="tagline" style="display:block">Auditoria de hardening · nota A–F</span></span></div>
+  <div class="docmeta">
+   <span class="doc-kind">Relatório de auditoria</span><br>
+   Documento nº <code>20261218-094200-exemplo1</code><br>
+   Emitido em 18/12/2026 às 09:42<br>
+   <button class="print" onclick="window.print()" style="margin-top:.55rem">Imprimir / salvar em PDF</button>
+  </div>
+ </div>
+</div>
+
+<header class="titleblock">
+ <div>
+  <span class="eyebrow">Relatório de auditoria de segurança web</span>
+  <h1>loja.exemplo.com.br</h1>
+  <p class="url">https://loja.exemplo.com.br</p>
+  
+ </div>
+ <div class="stamp d" role="img" aria-label="Nota D, 59 de 100">
+  <div class="stamp-kind">Nota</div>
+  <div class="letter">D</div>
+  <div class="score">59 / 100</div>
+ </div>
+</header>
+
+<p class="parecer"><span class="rotulo">Parecer</span>Postura frágil. Várias proteções básicas estão ausentes ou mal configuradas.</p>
+
+<dl class="ficha">
+ <div class="row"><dt>Status HTTP</dt><dd>200</dd></div>
+ <div class="row"><dt>Data da análise</dt><dd>18/12/2026 09:42</dd></div>
+ <div class="row"><dt>Duração</dt><dd>842 ms</dd></div>
+ <div class="row"><dt>Portas abertas</dt><dd>2 de 8 sondadas</dd></div>
+ <div class="row"><dt>TLS</dt><dd>TLS 1.3</dd></div>
+ <div class="row"><dt>Emissor do certificado</dt><dd>Let&#39;s Encrypt</dd></div>
+ <div class="row"><dt>Certificado válido até</dt><dd>20/02/2027 (64 dias)</dd></div>
+ <div class="row"><dt>Cadeia confiável</dt><dd>sim</dd></div>
+</dl>
+
+<section class="sec">
+<h2><span class="num"></span>Comparação com a análise anterior</h2>
+ <div class="diff-versus">
+  <div class="diff-side"><span class="mini-stamp">E</span>
+   <div class="pts">44/100</div>
+   <div class="when">11/12/2026 09:42</div></div>
+  <div><div class="diff-arrow">⟶</div>
+   <span class="delta melhorou">&#43;15 pontos — melhorou</span></div>
+  <div class="diff-side"><span class="mini-stamp">D</span>
+   <div class="pts">59/100</div>
+   <div class="when">18/12/2026 09:42</div></div>
+ </div>
+ <div class="diff-cols">
+  <div class="diff-col"><h3>Resolvidos (1)</h3>
+   <ul><li>Strict-Transport-Security (HSTS) ausente</li></ul></div>
+  
+  <div class="diff-col"><h3>Persistentes (5)</h3>
+   <ul><li>Content-Security-Policy (CSP) ausente</li><li>Cookie de sessão sem HttpOnly</li><li>X-Frame-Options / frame-ancestors ausente</li><li>Referrer-Policy ausente</li><li>Versão do servidor exposta no cabeçalho Server</li></ul></div>
+ </div>
+ 
+ 
+</section>
+
+<section class="sec">
+<h2><span class="num"></span>Resumo dos achados<span class="count">5 no total</span></h2>
+ <div class="distbar" style="background:linear-gradient(90deg,#b45a1b 0.0% 40.0%,#a07d1c 40.0% 60.0%,#3d5a80 60.0% 80.0%,#8a8f98 80.0% 100.0%)" role="img"
+  aria-label="Distribuição de severidades dos 5 achados"></div>
+ <p class="distbar-caption">Distribuição dos achados por severidade, da crítica (à esquerda) à informativa.</p>
+ <div class="ledger">
+  <div class="row zero"><span class="swatch critica"></span>Crítica<span class="leader"></span><span class="n">0</span></div>
+  <div class="row"><span class="swatch alta"></span>Alta<span class="leader"></span><span class="n">2</span></div>
+  <div class="row"><span class="swatch media"></span>Média<span class="leader"></span><span class="n">1</span></div>
+  <div class="row"><span class="swatch baixa"></span>Baixa<span class="leader"></span><span class="n">1</span></div>
+  <div class="row"><span class="swatch info"></span>Informativa<span class="leader"></span><span class="n">1</span></div>
+  <div class="row"><span class="swatch ok"></span>Checagens aprovadas<span class="leader"></span><span class="n">6</span></div>
+ </div>
+</section>
+
+<section class="sec">
+<h2><span class="num"></span>Achados e recomendações<span class="count">5</span></h2>
+
+<div class="group-head alta"><h3>Severidade Alta</h3>
+ <span class="rule"></span><span class="qtd">2 achados</span></div>
+<article class="finding">
+ <div class="kicker"><span class="no"></span>
+  <span class="sev alta">alta</span>
+  <span class="cat">cabecalhos</span></div>
+ <h4>Content-Security-Policy (CSP) ausente</h4>
+ <p>Sem CSP, um XSS injeta script à vontade: o navegador não tem uma lista do que pode executar na página.</p>
+ <p class="evidence">Evidência: <code>cabeçalho Content-Security-Policy não veio na resposta</code></p>
+ <div class="fix"><span class="rotulo">Recomendação</span><code>Content-Security-Policy: default-src &#39;self&#39;; object-src &#39;none&#39;; base-uri &#39;self&#39;</code></div>
+</article><article class="finding">
+ <div class="kicker"><span class="no"></span>
+  <span class="sev alta">alta</span>
+  <span class="cat">cookies</span></div>
+ <h4>Cookie de sessão sem HttpOnly</h4>
+ <p>Cookie acessível via JavaScript: um XSS rouba a sessão do usuário sem precisar da senha.</p>
+ <p class="evidence">Evidência: <code>Set-Cookie: sessao=...; Path=/; Secure (sem HttpOnly)</code></p>
+ <div class="fix"><span class="rotulo">Recomendação</span><code>Set-Cookie: sessao=...; Path=/; Secure; HttpOnly; SameSite=Lax</code></div>
+</article>
+
+<div class="group-head media"><h3>Severidade Média</h3>
+ <span class="rule"></span><span class="qtd">1 achado</span></div>
+<article class="finding">
+ <div class="kicker"><span class="no"></span>
+  <span class="sev media">media</span>
+  <span class="cat">cabecalhos</span></div>
+ <h4>X-Frame-Options / frame-ancestors ausente</h4>
+ <p>A página pode ser embutida em iframe de outro site, abrindo brecha pra clickjacking.</p>
+ <p class="evidence">Evidência: <code>sem X-Frame-Options e sem frame-ancestors na CSP</code></p>
+ <div class="fix"><span class="rotulo">Recomendação</span><code>X-Frame-Options: SAMEORIGIN</code></div>
+</article>
+
+<div class="group-head baixa"><h3>Severidade Baixa</h3>
+ <span class="rule"></span><span class="qtd">1 achado</span></div>
+<article class="finding">
+ <div class="kicker"><span class="no"></span>
+  <span class="sev baixa">baixa</span>
+  <span class="cat">cabecalhos</span></div>
+ <h4>Referrer-Policy ausente</h4>
+ <p>A URL completa vaza pra sites de terceiros nos links de saída, incluindo parâmetros sensíveis.</p>
+ 
+ <div class="fix"><span class="rotulo">Recomendação</span><code>Referrer-Policy: strict-origin-when-cross-origin</code></div>
+</article>
+
+<div class="group-head info"><h3>Severidade Informativa</h3>
+ <span class="rule"></span><span class="qtd">1 achado</span></div>
+<article class="finding">
+ <div class="kicker"><span class="no"></span>
+  <span class="sev info">info</span>
+  <span class="cat">informacao</span></div>
+ <h4>Versão do servidor exposta no cabeçalho Server</h4>
+ <p>Informar a versão exata facilita mirar exploits conhecidos daquela versão.</p>
+ <p class="evidence">Evidência: <code>Server: nginx/1.24.0</code></p>
+ <div class="fix"><span class="rotulo">Recomendação</span><code>server_tokens off; (nginx) ou ServerTokens Prod (Apache)</code></div>
+</article>
+
+</section>
+
+<section class="sec">
+<h2><span class="num"></span>Checagens aprovadas<span class="count">6</span></h2>
+<div class="oklist"><div class="item"><span class="check">✓</span><span>HTTPS ativo com redirect de HTTP</span></div><div class="item"><span class="check">✓</span><span>HSTS presente (max-age=31536000)</span></div><div class="item"><span class="check">✓</span><span>X-Content-Type-Options: nosniff</span></div><div class="item"><span class="check">✓</span><span>Cookie com Secure e SameSite</span></div><div class="item"><span class="check">✓</span><span>Sem conteúdo misto na página inicial</span></div><div class="item"><span class="check">✓</span><span>TLS 1.3 negociado</span></div></div>
+</section>
+
+<section class="sec">
+<h2><span class="num"></span>Portas comuns sondadas<span class="count">2 aberta(s)</span></h2>
+<table><thead><tr><th>Porta</th><th>Serviço</th><th>Estado</th></tr></thead><tbody>
+<tr><td><code>21</code></td><td>FTP</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr><tr><td><code>22</code></td><td>SSH</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr><tr><td><code>80</code></td><td>HTTP</td>
+<td><span class="aberta">ABERTA</span></td></tr><tr><td><code>443</code></td><td>HTTPS</td>
+<td><span class="aberta">ABERTA</span></td></tr><tr><td><code>3306</code></td><td>MySQL</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr><tr><td><code>5432</code></td><td>PostgreSQL</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr><tr><td><code>6379</code></td><td>Redis</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr><tr><td><code>8080</code></td><td>HTTP-alt</td>
+<td><span class="fechada">fechada/filtrada</span></td></tr>
+</tbody></table>
+</section>
+
+<footer>
+ <p class="assinatura">Scanner de Vulnerabilidades Web — ferramenta de defesa, não de ataque.</p>
+ <p>Relatório de hardening de superfície gerado automaticamente (Go, só biblioteca padrão).
+ Não substitui um teste de invasão (pentest) conduzido por profissional. Análise realizada
+ sobre o alvo indicado acima; utilize a ferramenta apenas em site próprio ou com autorização
+ expressa do responsável.</p>
+</footer>
+</main>
+</body></html>
